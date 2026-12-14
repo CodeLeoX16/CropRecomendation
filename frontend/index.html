@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HarvestIQ - Crop Recommendation &amp; Harvest Voice Assistant</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://drive.google.com/thumbnail?id=1AXPMFpuUAb6nPezNPCs7DFIXL5BTHdyg&sz=w128"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- ==================== FLOATING PILL NAVBAR (MATCHED TO HOME) ==================== -->
+    <header class="header">
+      <div class="header-container">
+        <a href="https://smartfarmingwithcodoliox16.netlify.app/" class="logo">
+          <img
+            src="https://drive.google.com/thumbnail?id=1AXPMFpuUAb6nPezNPCs7DFIXL5BTHdyg&sz=w256"
+            onerror="this.onerror=null; this.src='images/logo.svg';"
+            alt="HarvestIQ Logo"
+          />
+          <div class="logo-text">
+            <h1>HarvestIQ</h1>
+            <p data-i18n="logoSub">AI Powered</p>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="https://smartfarmingwithcodoliox16.netlify.app/#home" class="nav-link">
+            <i class="fas fa-house"></i> <span data-i18n="navHome">Home</span>
+          </a>
+          <a href="https://smartfarmingwithcodoliox16.netlify.app/#features" class="nav-link">
+            <i class="fas fa-layer-group"></i> <span data-i18n="navFeatures">Features</span>
+          </a>
+          <a href="index.html" class="nav-link active">
+            <i class="fas fa-seedling"></i> <span data-i18n="navCrop">Crop &amp; Harvest</span>
+          </a>
+          <a href="https://smartfarmingwithcodoliox16.netlify.app/#insights" class="nav-link">
+            <i class="fas fa-chart-line"></i> <span data-i18n="navInsights">Insights</span>
+          </a>
+          <a href="https://smartfarmingwithcodoliox16.netlify.app/#farming-guides" class="nav-link">
+            <i class="fas fa-book-open"></i> <span data-i18n="navGuides">Guides</span>
+          </a>
+        </nav>
+
+        <div class="nav-right-actions">
+          <div class="lang-toggle-pill" role="group" aria-label="Language Switcher">
+            <button type="button" class="lang-pill-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+            <button type="button" class="lang-pill-btn" data-lang="bn" onclick="setLanguage('bn')">বাংলা</button>
+          </div>
+
+          <div class="system-status-pill">
+            <span class="status-dot"></span> <span data-i18n="statusLive">Live</span>
+          </div>
+
+          <a href="https://smartfarmingwithcodoliox16.netlify.app/#features" class="btn-nav-action">
+            <span data-i18n="navModels">Models</span> <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="container page-main">
+      <!-- Top Voice & Intro Banner -->
+      <section class="hero-banner-card">
+        <div class="hero-banner-copy">
+          <span class="tagline">
+            <i class="fas fa-microphone-lines"></i> <span data-i18n="heroTagline">VOICE CROP &amp; HARVEST ASSISTANT</span>
+          </span>
+          <h1 data-i18n-html="heroTitle">Smart Crop Selection &amp; <span>Complete Harvest Guide</span></h1>
+          <p data-i18n="heroDesc">
+            Speak your soil nutrients and weather parameters in English or Bengali—HarvestIQ predicts the best crop and guides you step-by-step on cultivation and harvesting.
+          </p>
+        </div>
+
+        <div class="voice-box-card">
+          <div class="voice-box-header">
+            <span class="voice-indicator" id="voiceIndicator"></span>
+            <strong id="voiceStatusTitle" data-i18n="voiceReady">Voice Assistant Ready</strong>
+          </div>
+          <p class="voice-prompt-text" id="assistantPrompt" data-i18n="voiceDefaultPrompt">
+            Click "Start Voice Input" and speak each value when asked, or fill the form directly.
+          </p>
+          <div class="voice-actions">
+            <button type="button" id="startVoiceBtn" class="btn-voice-primary">
+              <i class="fas fa-microphone"></i>
+              <span id="startVoiceLabel" data-i18n="startVoice">Start Voice Input</span>
+            </button>
+            <button type="button" id="stopVoiceBtn" class="btn-voice-stop hidden" title="Stop Voice Assistant">
+              <i class="fas fa-stop"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column Form + Harvest Guide -->
+      <section class="workspace-grid">
+        <!-- Left: Input Form -->
+        <div class="panel-card">
+          <div class="panel-top">
+            <div>
+              <h2 data-i18n="formTitle">Soil &amp; Climate Inputs</h2>
+              <p class="panel-sub" data-i18n="formSub">Auto-fetch city climate or speak/type each parameter</p>
+            </div>
+          </div>
+
+          <div class="weather-fetch-row">
+            <input type="text" id="cityInput" placeholder="Enter city (e.g. Kharagpur, Kolkata)" />
+            <button type="button" id="fetchWeatherBtn" class="btn-outline-green">
+              <i class="fas fa-cloud-sun"></i> <span data-i18n="autoWeather">Auto-Fill</span>
+            </button>
+          </div>
+
+          <form id="cropForm" class="inputs-grid">
+            <div class="input-field" id="group-nitrogen">
+              <label for="nitrogen"><i class="fas fa-leaf"></i> <span data-i18n="lblN">Nitrogen (N)</span></label>
+              <input type="number" id="nitrogen" step="0.1" min="0" max="300" placeholder="e.g. 90" required />
+            </div>
+
+            <div class="input-field" id="group-phosphorus">
+              <label for="phosphorus"><i class="fas fa-flask"></i> <span data-i18n="lblP">Phosphorus (P)</span></label>
+              <input type="number" id="phosphorus" step="0.1" min="0" max="300" placeholder="e.g. 42" required />
+            </div>
+
+            <div class="input-field" id="group-potassium">
+              <label for="potassium"><i class="fas fa-vial"></i> <span data-i18n="lblK">Potassium (K)</span></label>
+              <input type="number" id="potassium" step="0.1" min="0" max="300" placeholder="e.g. 43" required />
+            </div>
+
+            <div class="input-field" id="group-temperature">
+              <label for="temperature"><i class="fas fa-temperature-three-quarters"></i> <span data-i18n="lblTemp">Temperature (°C)</span></label>
+              <input type="number" id="temperature" step="0.1" min="-10" max="60" placeholder="e.g. 25.5" required />
+            </div>
+
+            <div class="input-field" id="group-humidity">
+              <label for="humidity"><i class="fas fa-droplet"></i> <span data-i18n="lblHum">Humidity (%)</span></label>
+              <input type="number" id="humidity" step="0.1" min="0" max="100" placeholder="e.g. 80.0" required />
+            </div>
+
+            <div class="input-field" id="group-ph">
+              <label for="ph"><i class="fas fa-gauge-high"></i> <span data-i18n="lblPh">Soil pH</span></label>
+              <input type="number" id="ph" step="0.1" min="0" max="14" placeholder="e.g. 6.5" required />
+            </div>
+
+            <div class="input-field span-2" id="group-rainfall">
+              <label for="rainfall"><i class="fas fa-cloud-rain"></i> <span data-i18n="lblRain">Rainfall (mm)</span></label>
+              <input type="number" id="rainfall" step="0.1" min="0" max="1000" placeholder="e.g. 202.9" required />
+            </div>
+
+            <button type="submit" id="predictBtn" class="btn-submit-green span-2">
+              <i class="fas fa-wand-magic-sparkles"></i>
+              <span data-i18n="predictBtn">Recommend Crop &amp; Harvest Guide</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Crop Prediction & Full Harvesting Guide -->
+        <div class="panel-card guide-panel">
+          <div id="emptyGuideState" class="empty-guide">
+            <div class="empty-icon"><i class="fas fa-wheat-awn"></i></div>
+            <h3 data-i18n="emptyTitle">Ready for Crop &amp; Harvest Guidance</h3>
+            <p data-i18n="emptyDesc">
+              Enter or speak your field values to see the best-suited crop, optimal season, irrigation &amp; fertilizer plan, and harvesting steps.
+            </p>
+          </div>
+
+          <div id="guideResultContent" class="guide-result hidden">
+            <div class="crop-result-header">
+              <div>
+                <span class="crop-badge" data-i18n="bestCropLabel">Best Recommended Crop</span>
+                <h2 id="cropResult">Rice</h2>
+                <span class="conf-tag" id="confidenceScore">Confidence: 98.5%</span>
+              </div>
+
+              <button type="button" id="speakGuideBtn" class="btn-speak-guide">
+                <i class="fas fa-volume-high"></i>
+                <span data-i18n="speakGuide">Listen Guide</span>
+              </button>
+            </div>
+
+            <div class="harvest-steps">
+              <div class="step-card">
+                <strong><i class="fas fa-calendar-days"></i> <span data-i18n="gSeason">Best Season</span></strong>
+                <p id="guideSeason">—</p>
+              </div>
+              <div class="step-card">
+                <strong><i class="fas fa-clock"></i> <span data-i18n="gDuration">Crop Duration</span></strong>
+                <p id="guideDuration">—</p>
+              </div>
+              <div class="step-card">
+                <strong><i class="fas fa-faucet-drip"></i> <span data-i18n="gWater">Irrigation &amp; Water</span></strong>
+                <p id="guideWater">—</p>
+              </div>
+              <div class="step-card">
+                <strong><i class="fas fa-seedling"></i> <span data-i18n="gFert">Fertilizer Plan</span></strong>
+                <p id="guideFertilizer">—</p>
+              </div>
+              <div class="step-card harvest-card">
+                <strong><i class="fas fa-tractor"></i> <span data-i18n="gHarvest">How to Harvest for Maximum Yield</span></strong>
+                <p id="guideHarvesting">—</p>
+              </div>
+            </div>
+
+            <div class="suite-footer-links">
+              <a href="https://harvestiq-leaf-pathology-1.onrender.com/" target="_blank" rel="noopener">
+                <i class="fas fa-microscope"></i> <span data-i18n="linkDisease">Disease Detection</span>
+              </a>
+              <a href="https://adorable-sunflower-8d6f45.netlify.app/" target="_blank" rel="noopener">
+                <i class="fas fa-flask"></i> <span data-i18n="linkFert">Fertilizer Tool</span>
+              </a>
+              <a href="https://stalwart-kheer-59f9d5.netlify.app/#farming-guides">
+                <i class="fas fa-book-open"></i> <span data-i18n="linkGuides">Farming Guides</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
