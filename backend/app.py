@@ -1,12 +1,15 @@
 import os
 import pickle
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import numpy as np
+import pandas as pd
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
 
 ml_models: Dict[str, Any] = {}
 
@@ -168,26 +171,52 @@ CROP_GUIDES: Dict[str, Dict[str, str]] = {
     }
 }
 
+def _build_model_from_csv(base_dir: str):
+    csv_candidates = [
+        os.path.join(base_dir, "Crop_recommendation.csv"),
+        os.path.join(base_dir, "..", "dataset", "Crop_recommendation.csv"),
+    ]
+    for csv_path in csv_candidates:
+        if os.path.exists(csv_path):
+            df = pd.read_csv(csv_path)
+            X = df[["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]]
+            y = df["label"]
+            X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42)
+            model = RandomForestClassifier(n_estimators=100, random_state=42)
+            model.fit(X_train, y_train)
+            out_path = os.path.join(base_dir, "model.pkl")
+            try:
+                with open(out_path, "wb") as f:
+                    pickle.dump(model, f)
+            except Exception as e:
+                print(f"Could not cache model.pkl: {e}")
+            print(f"Trained model from dataset: {csv_path}")
+            return model
+    return None
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     base_dir = os.path.dirname(__file__)
     model_paths = [
-        os.path.join(base_dir, "RF.pkl"),
         os.path.join(base_dir, "model.pkl"),
+        os.path.join(base_dir, "RF.pkl"),
         os.path.join(base_dir, "RandomForest.pkl"),
     ]
-    loaded = False
+    loaded_model = None
     for path in model_paths:
         if os.path.exists(path):
             try:
                 with open(path, "rb") as f:
-                    ml_models["crop_model"] = pickle.load(f)
-                loaded = True
+                    loaded_model = pickle.load(f)
+                print(f"Loaded model successfully from: {path}")
                 break
             except Exception as e:
                 print(f"Error loading {path}: {e}")
-    if not loaded:
-        ml_models["crop_model"] = None
+
+    if loaded_model is None:
+        loaded_model = _build_model_from_csv(base_dir)
+
+    ml_models["crop_model"] = loaded_model
     yield
     ml_models.clear()
 
@@ -224,13 +253,20 @@ def health_check():
         "model_loaded": ml_models.get("crop_model") is not None
     }
 
+@app.get("/api/options", tags=["Options"])
+def get_options():
+    return {
+        "status": "success",
+        "crops": sorted(CROP_GUIDES.keys())
+    }
+
 @app.post("/predict", response_model=CropPredictionResponse, status_code=status.HTTP_200_OK)
 def predict_crop(data: CropInput):
     model = ml_models.get("crop_model")
     if model is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Model is not loaded. Run train_model.py first."
+            detail="Model is not loaded and Crop_recommendation.csv was not found."
         )
 
     features = np.array([[
@@ -238,8 +274,8 @@ def predict_crop(data: CropInput):
         data.temperature, data.humidity, data.ph, data.rainfall
     ]])
 
-    prediction = str(model.predict(features)[0]).lower()
-    
+    prediction = str(model.predict(features)[0]).strip().lower()
+
     if hasattr(model, "predict_proba"):
         probabilities = model.predict_proba(features)[0]
         confidence = round(float(np.max(probabilities) * 100), 2)
